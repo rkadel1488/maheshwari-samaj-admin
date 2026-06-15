@@ -9,9 +9,11 @@ import eventsRoutes from './events.routes';
 import galleryRoutes from './gallery.routes';
 import matrimonyRoutes from './matrimony.routes';
 import dashboardRoutes from './dashboard.routes';
+import publicRoutes from './public.routes';
 
 const router = Router();
 
+router.use('/public', publicRoutes);
 router.use('/auth', authRoutes);
 router.use('/users', usersRoutes);
 router.use('/members', membersRoutes);

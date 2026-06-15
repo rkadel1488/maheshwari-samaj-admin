@@ -11,7 +11,14 @@ const app = express();
 
 app.use(helmet());
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+  origin: (origin, cb) => {
+    // Allow curl/mobile (no origin) and any localhost port
+    if (!origin || origin.startsWith('http://localhost') || origin.startsWith('http://127.0.0.1')) {
+      return cb(null, true);
+    }
+    const allowed = (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    cb(allowed.includes(origin) ? null : new Error('Not allowed by CORS'), allowed.includes(origin));
+  },
   credentials: true,
 }));
 app.use(express.json({ limit: '10mb' }));
