@@ -1,0 +1,260 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum Role {
+  SUPER_ADMIN
+  COMMITTEE_ADMIN
+  EDITOR
+  VIEWER
+}
+
+enum MembershipType {
+  ORDINARY
+  LIFE
+  PATRON
+}
+
+enum BloodGroup {
+  A_POSITIVE
+  A_NEGATIVE
+  B_POSITIVE
+  B_NEGATIVE
+  O_POSITIVE
+  O_NEGATIVE
+  AB_POSITIVE
+  AB_NEGATIVE
+}
+
+enum JobStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+enum PostType {
+  ANNOUNCEMENT
+  NEWS
+  NOTICE
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum MatrimonyStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+// ─── Models ───────────────────────────────────────────────────────────────────
+
+model User {
+  id        String     @id @default(cuid())
+  name      String
+  email     String     @unique
+  phone     String?
+  password  String
+  role      Role       @default(VIEWER)
+  isActive  Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  auditLogs AuditLog[]
+
+  @@map("users")
+}
+
+model Member {
+  id              String          @id @default(cuid())
+  memberNumber    String?         @unique
+  name            String
+  phone           String
+  email           String?
+  address         String?
+  ward            String?
+  membershipType  MembershipType  @default(ORDINARY)
+  gotra           String?
+  occupation      String?
+  spouseName      String?
+  children        Json?
+  photo           String?
+  isActive        Boolean         @default(true)
+  joinedAt        DateTime        @default(now())
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  bloodDonor      BloodDonor?
+  matrimonyProfile MatrimonyProfile?
+
+  @@map("members")
+}
+
+model BloodDonor {
+  id          String     @id @default(cuid())
+  memberId    String     @unique
+  member      Member     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  bloodGroup  BloodGroup
+  isAvailable Boolean    @default(true)
+  lastDonated DateTime?
+  notes       String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@map("blood_donors")
+}
+
+model Job {
+  id             String           @id @default(cuid())
+  title          String
+  company        String
+  location       String
+  description    String
+  salaryRange    String?
+  employmentType String
+  contactDetails String
+  deadline       DateTime
+  category       String?
+  status         JobStatus        @default(PENDING)
+  postedBy       String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  applications   JobApplication[]
+
+  @@map("jobs")
+}
+
+model JobApplication {
+  id        String   @id @default(cuid())
+  jobId     String
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String
+  email     String?
+  message   String?
+  createdAt DateTime @default(now())
+
+  @@map("job_applications")
+}
+
+model CommunityPost {
+  id          String     @id @default(cuid())
+  title       String
+  content     String
+  type        PostType   @default(ANNOUNCEMENT)
+  status      PostStatus @default(DRAFT)
+  publishedAt DateTime?
+  scheduledAt DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@map("community_posts")
+}
+
+model Event {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  date        DateTime
+  endDate     DateTime?
+  venue       String?
+  time        String?
+  category    String?
+  photo       String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("events")
+}
+
+model GalleryImage {
+  id        String   @id @default(cuid())
+  url       String
+  publicId  String?
+  caption   String?
+  album     String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@map("gallery_images")
+}
+
+model MatrimonyProfile {
+  id               String            @id @default(cuid())
+  memberId         String?           @unique
+  member           Member?           @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  name             String
+  dateOfBirth      DateTime
+  gender           Gender
+  education        String
+  profession       String
+  location         String
+  gotra            String?
+  photo            String?
+  familyBackground String?
+  partnerPrefs     Json?
+  contactPhone     String
+  contactEmail     String?
+  status           MatrimonyStatus   @default(PENDING)
+  expiresAt        DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  interests        MatrimonyInterest[]
+
+  @@map("matrimony_profiles")
+}
+
+model MatrimonyInterest {
+  id        String           @id @default(cuid())
+  profileId String
+  profile   MatrimonyProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String
+  email     String?
+  message   String?
+  createdAt DateTime         @default(now())
+
+  @@map("matrimony_interests")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String?
+  details   Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  @@map("audit_logs")
+}
+
+model SmsLog {
+  id        String   @id @default(cuid())
+  to        String
+  message   String
+  status    String
+  type      String
+  response  Json?
+  createdAt DateTime @default(now())
+
+  @@map("sms_logs")
+}
