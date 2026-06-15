@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Plus, Trash2, MapPin, Clock, Building2 } from 'lucide-react';
 import { jobsApi } from '../../api/jobs.api';
+import { usePolling } from '../../hooks/usePolling';
 import { Job, JobStatus } from '../../types';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -38,6 +39,7 @@ export function JobsPage() {
   }, [search, status]);
 
   useEffect(() => { fetchJobs(); }, [fetchJobs]);
+  usePolling(fetchJobs, 30_000);
 
   const handleDelete = async () => {
     if (!deleteId) return;

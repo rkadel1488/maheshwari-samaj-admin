@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Plus, Trash2, Edit2 } from 'lucide-react';
 import { contentApi } from '../../api/content.api';
+import { usePolling } from '../../hooks/usePolling';
 import { CommunityPost } from '../../types';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -39,6 +40,7 @@ export function ContentPage() {
   }, [type, status]);
 
   useEffect(() => { fetchPosts(); }, [fetchPosts]);
+  usePolling(fetchPosts, 30_000);
 
   const { register, handleSubmit, reset, setValue } = useForm<Partial<CommunityPost>>({
     defaultValues: { type: 'ANNOUNCEMENT', status: 'DRAFT' },

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Bell, Search } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useAnnouncements } from '../../context/AnnouncementContext';
 import { formatRole } from '../../utils/format';
 
 interface HeaderProps {
@@ -10,6 +11,7 @@ interface HeaderProps {
 
 export function Header({ sidebarCollapsed, title }: HeaderProps) {
   const { user } = useAuth();
+  const { unseenCount } = useAnnouncements();
 
   return (
     <header className="h-16 bg-white border-b border-gray-100 flex items-center gap-4 px-6 sticky top-0 z-30">
@@ -24,6 +26,11 @@ export function Header({ sidebarCollapsed, title }: HeaderProps) {
       </div>
       <button className="ml-auto md:ml-4 p-2 rounded-lg hover:bg-gray-100 relative">
         <Bell size={18} className="text-gray-500" />
+        {unseenCount > 0 && (
+          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 bg-gold-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+            {unseenCount > 9 ? '9+' : unseenCount}
+          </span>
+        )}
       </button>
       {user && (
         <div className="flex items-center gap-2 pl-2 border-l border-gray-200">
